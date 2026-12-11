@@ -1,0 +1,23 @@
+#Python cache
+__pycache__/
+*.py[cod]
+#Virtual environment
+venv/
+.venv/
+#Environment variables and secrets
+.env
+#Vector database
+vectorstore/
+vectorstore_live/
+#Uploaded documents
+data/documents/
+#Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+#IDE settings
+.vscode/
+.idea/
+#Operating system files
+.DS_Store
+Thumbs.db
