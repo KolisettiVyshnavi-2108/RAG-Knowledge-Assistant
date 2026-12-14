@@ -1,0 +1,341 @@
+
+/* =====================================
+   RAG KNOWLEDGE ASSISTANT
+   Clean Professional Workspace
+   ===================================== */
+
+/* Main application */
+.stApp {
+    background: #f5f7fb;
+    color: #172033;
+}
+
+/* Main content spacing */
+.block-container {
+    max-width: 1500px;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: #111827;
+    border-right: 1px solid #263247;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #e5eaf3;
+}
+
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: #ffffff;
+}
+
+section[data-testid="stSidebar"] hr {
+    border-color: #344155;
+}
+
+/* Main headings */
+h1, h2, h3 {
+    color: #172033;
+    letter-spacing: -0.4px;
+}
+
+p, label, .stMarkdown {
+    color: #475569;
+}
+
+/* Metric cards */
+div[data-testid="stMetric"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #64748b;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #172033;
+}
+
+/* Containers and cards */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+/* Buttons */
+.stButton > button {
+    background: #2563eb;
+    color: #ffffff;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.stButton > button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+}
+
+/* Secondary buttons */
+.stButton > button[kind="secondary"] {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+/* Text inputs */
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] {
+    background: #ffffff;
+    border-radius: 8px;
+    border-color: #cbd5e1;
+    color: #172033;
+}
+
+/* Chat input */
+div[data-testid="stChatInput"] {
+    background: #ffffff;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+}
+
+/* Chat messages */
+div[data-testid="stChatMessage"] {
+    background: #ffffff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+/* File uploader */
+div[data-testid="stFileUploader"] {
+    background: #ffffff;
+    border: 1px dashed #93a4bd;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+div[data-testid="stExpander"] summary {
+    color: #172033;
+    font-weight: 600;
+}
+
+/* Alerts */
+div[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* PDF viewer */
+div[data-testid="stPdf"] {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Sidebar uploader */
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] {
+    background: #1e293b;
+    border-color: #475569;
+}
+
+/* Sidebar buttons */
+section[data-testid="stSidebar"] .stButton > button {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+/* Sidebar expanders */
+section[data-testid="stSidebar"] div[data-testid="stExpander"] {
+    background: #1e293b;
+    border-color: #344155;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stExpander"] summary {
+    color: #f1f5f9;
+}
+
+/* Dividers */
+hr {
+    border-color: #e2e8f0;
+}
+
+/* Hide Streamlit footer */
+footer {
+    visibility: hidden;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1rem;
+    }
+}
+
+
+
+/* Chat input visibility fix */
+div[data-testid="stChatInput"] {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+}
+
+div[data-testid="stChatInput"] textarea {
+    background: #ffffff !important;
+    color: #172033 !important;
+    -webkit-text-fill-color: #172033 !important;
+    caret-color: #2563eb !important;
+}
+
+div[data-testid="stChatInput"] textarea::placeholder {
+    color: #64748b !important;
+    opacity: 1 !important;
+}
+
+/* Chat message text visibility */
+div[data-testid="stChatMessage"] p {
+    color: #172033 !important;
+}
+
+/* Main workspace text */
+.stApp,
+.stApp p,
+.stApp label {
+    color: #334155;
+}
+
+
+/* =====================================
+   SIDEBAR TEXT VISIBILITY FIX
+   ===================================== */
+
+/* Sidebar general text */
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] div,
+section[data-testid="stSidebar"] small {
+    color: #e5eaf3;
+}
+
+/* Sidebar headings */
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: #ffffff !important;
+}
+
+/* Sidebar input fields */
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] textarea {
+    background: #1e293b !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #60a5fa !important;
+    border-color: #475569 !important;
+}
+
+/* Sidebar placeholders */
+section[data-testid="stSidebar"] input::placeholder,
+section[data-testid="stSidebar"] textarea::placeholder {
+    color: #cbd5e1 !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar select box */
+section[data-testid="stSidebar"] div[data-baseweb="select"] {
+    background: #1e293b !important;
+}
+
+section[data-testid="stSidebar"] div[data-baseweb="select"] * {
+    color: #ffffff !important;
+}
+
+/* Sidebar document expanders */
+section[data-testid="stSidebar"] div[data-testid="stExpander"] {
+    background: #1e293b !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stExpander"] summary,
+section[data-testid="stSidebar"] div[data-testid="stExpander"] p {
+    color: #ffffff !important;
+}
+
+/* Sidebar uploader text */
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] * {
+    color: #e5eaf3 !important;
+}
+
+/* Sidebar buttons */
+section[data-testid="stSidebar"] .stButton button {
+    color: #ffffff !important;
+}
+
+/* Chat input: white background with black text */
+div[data-testid="stChatInput"],
+div[data-testid="stChatInput"] > div {
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 12px !important;
+}
+
+div[data-testid="stChatInput"] textarea,
+div[data-testid="stChatInput"] textarea:focus {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    caret-color: #2563eb !important;
+}
+
+div[data-testid="stChatInput"] textarea::placeholder {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    opacity: 1 !important;
+}
+
+/* Dark PDF uploader with white text */
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] {
+    background: #111827 !important;
+    border: 1px dashed #64748b !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] * {
+    color: #ffffff !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] button {
+    background: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #3b82f6 !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stFileUploader"] small {
+    color: #e5e7eb !important;
+}
+
