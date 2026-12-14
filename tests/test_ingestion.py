@@ -1,46 +1,52 @@
 
+import hashlib
+
 import pytest
 
 from src import ingestion
 
 
-def test_ingest_pdf_success(monkeypatch):
+def test_ingest_pdf_success(monkeypatch, tmp_path):
 
-    # 1. Mock page-by-page PDF text extraction
+    pdf_path = tmp_path / "sample.pdf"
+    pdf_content = b"Sample PDF content for testing"
+    pdf_path.write_bytes(pdf_content)
+
+    expected_document_id = hashlib.sha256(
+        pdf_content
+    ).hexdigest()
+
+    monkeypatch.setattr(
+        ingestion,
+        "get_document",
+        lambda document_id: None
+    )
+
     monkeypatch.setattr(
         ingestion,
         "extract_pages_from_pdf",
         lambda pdf_path: [
             {
                 "page_number": 1,
-                "text": (
-                    "Artificial Intelligence is a field "
-                    "of computer science."
-                )
+                "text": "Artificial Intelligence is a field of computer science."
             }
         ]
     )
 
-    # 2. Mock text chunking
     monkeypatch.setattr(
         ingestion,
         "split_text_into_chunks",
         lambda text: [text]
     )
 
-    # 3. Mock Cohere embedding generation
     monkeypatch.setattr(
         ingestion,
         "generate_embeddings",
         lambda chunks: [[0.1, 0.2, 0.3]]
     )
 
-    # 4. Fake ChromaDB collection
     class FakeCollection:
-        def __init__(self):
-            self.documents = []
-            self.embeddings = []
-            self.metadatas = []
+        pass
 
     fake_collection = FakeCollection()
 
@@ -50,7 +56,6 @@ def test_ingest_pdf_success(monkeypatch):
         lambda: fake_collection
     )
 
-    # 5. Mock document storage
     def fake_add_documents(
         collection,
         documents,
@@ -67,15 +72,24 @@ def test_ingest_pdf_success(monkeypatch):
         fake_add_documents
     )
 
-    # 6. Run ingestion
-    result = ingestion.ingest_pdf("sample.pdf")
+    registered_documents = []
 
-    # 7. Verify results
+    def fake_register_document(**kwargs):
+        registered_documents.append(kwargs)
+        return kwargs
+
+    monkeypatch.setattr(
+        ingestion,
+        "register_document",
+        fake_register_document
+    )
+
+    result = ingestion.ingest_pdf(pdf_path)
+
     assert result == 1
 
     assert fake_collection.documents == [
-        "Artificial Intelligence is a field "
-        "of computer science."
+        "Artificial Intelligence is a field of computer science."
     ]
 
     assert fake_collection.embeddings == [
@@ -84,33 +98,59 @@ def test_ingest_pdf_success(monkeypatch):
 
     assert fake_collection.metadatas == [
         {
+            "document_id": expected_document_id,
             "source": "sample.pdf",
             "page_number": 1,
             "chunk_index": 0
         }
     ]
 
+    assert len(registered_documents) == 1
 
-def test_ingest_pdf_empty_text(monkeypatch):
+    assert registered_documents[0]["document_id"] == (
+        expected_document_id
+    )
 
-    # Simulate a PDF with no extractable text
+    assert registered_documents[0]["source"] == "sample.pdf"
+
+    assert registered_documents[0]["chunk_count"] == 1
+
+
+def test_ingest_pdf_empty_text(monkeypatch, tmp_path):
+
+    pdf_path = tmp_path / "empty.pdf"
+    pdf_path.write_bytes(b"empty PDF test content")
+
+    monkeypatch.setattr(
+        ingestion,
+        "get_document",
+        lambda document_id: None
+    )
+
     monkeypatch.setattr(
         ingestion,
         "extract_pages_from_pdf",
         lambda pdf_path: []
     )
 
-    # Verify expected error
     with pytest.raises(
         ValueError,
         match="No extractable text found"
     ):
-        ingestion.ingest_pdf("empty.pdf")
+        ingestion.ingest_pdf(pdf_path)
 
 
-def test_ingest_pdf_no_chunks(monkeypatch):
+def test_ingest_pdf_no_chunks(monkeypatch, tmp_path):
 
-    # Simulate successful PDF page extraction
+    pdf_path = tmp_path / "sample.pdf"
+    pdf_path.write_bytes(b"sample PDF test content")
+
+    monkeypatch.setattr(
+        ingestion,
+        "get_document",
+        lambda document_id: None
+    )
+
     monkeypatch.setattr(
         ingestion,
         "extract_pages_from_pdf",
@@ -122,16 +162,81 @@ def test_ingest_pdf_no_chunks(monkeypatch):
         ]
     )
 
-    # Simulate chunking that produces no chunks
     monkeypatch.setattr(
         ingestion,
         "split_text_into_chunks",
         lambda text: []
     )
 
-    # Verify expected error
     with pytest.raises(
         ValueError,
         match="No text chunks were generated"
     ):
-        ingestion.ingest_pdf("sample.pdf")
+        ingestion.ingest_pdf(pdf_path)
+
+
+def test_duplicate_pdf_not_ingested(monkeypatch, tmp_path):
+
+    pdf_path = tmp_path / "duplicate.pdf"
+    pdf_content = b"Already registered PDF"
+    pdf_path.write_bytes(pdf_content)
+
+    expected_document_id = hashlib.sha256(
+        pdf_content
+    ).hexdigest()
+
+    monkeypatch.setattr(
+        ingestion,
+        "get_document",
+        lambda document_id: {
+            "document_id": document_id,
+            "source": "duplicate.pdf"
+        }
+    )
+
+    def should_not_extract(pdf_path):
+        pytest.fail("Duplicate PDF should not be extracted.")
+
+    monkeypatch.setattr(
+        ingestion,
+        "extract_pages_from_pdf",
+        should_not_extract
+    )
+
+    result = ingestion.ingest_pdf(pdf_path)
+
+    assert result == 0
+
+
+def test_calculate_document_id(tmp_path):
+
+    pdf_path = tmp_path / "sample.pdf"
+    content = b"Testing SHA-256 document ID"
+
+    pdf_path.write_bytes(content)
+
+    expected_id = hashlib.sha256(content).hexdigest()
+
+    result = ingestion.calculate_document_id(pdf_path)
+
+    assert result == expected_id
+
+
+def test_calculate_document_id_missing_file(tmp_path):
+
+    pdf_path = tmp_path / "missing.pdf"
+
+    with pytest.raises(FileNotFoundError):
+        ingestion.calculate_document_id(pdf_path)
+
+
+def test_calculate_document_id_invalid_extension(tmp_path):
+
+    file_path = tmp_path / "sample.txt"
+    file_path.write_text("Not a PDF", encoding="utf-8")
+
+    with pytest.raises(
+        ValueError,
+        match="Only PDF files are supported"
+    ):
+        ingestion.calculate_document_id(file_path)

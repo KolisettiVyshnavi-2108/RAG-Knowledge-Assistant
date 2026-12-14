@@ -23,59 +23,59 @@ def get_vector_store():
     return collection
 
 
-def generate_chunk_id(document, metadata=None):
+def generate_chunk_id(
+    document: str,
+    metadata: dict
+) -> str:
     """
-    Generate a stable and unique ID for each document chunk.
-
-    When source, page_number and chunk_index are available,
-    they identify the chunk independently of its text.
-
-    Otherwise, use the document text and metadata as a fallback.
+    Generate a stable unique ID for each document chunk.
     """
 
-    metadata = metadata or {}
+    document_id = metadata.get("document_id")
+    page_number = metadata.get("page_number")
+    chunk_index = metadata.get("chunk_index")
 
-    if all(
-        key in metadata
-        for key in ("source", "page_number", "chunk_index")
+    if (
+        document_id is not None
+        and page_number is not None
+        and chunk_index is not None
     ):
-
-        identity = {
-            "source": metadata["source"],
-            "page_number": metadata["page_number"],
-            "chunk_index": metadata["chunk_index"]
-        }
+        unique_value = (
+            f"{document_id}_{page_number}_{chunk_index}"
+        )
 
     else:
+        source = metadata.get("source", "unknown")
 
-        identity = {
-            "metadata": metadata,
-            "document": document
-        }
+        if (
+            page_number is not None
+            and chunk_index is not None
+        ):
+            unique_value = (
+                f"{source}_{page_number}_{chunk_index}"
+            )
+        else:
+            unique_value = json.dumps(
+                {
+                    "metadata": metadata,
+                    "document": document
+                },
+                sort_keys=True
+            )
 
-    identity_string = json.dumps(
-        identity,
-        sort_keys=True,
-        ensure_ascii=False
-    )
-
-    unique_hash = hashlib.sha256(
-        identity_string.encode("utf-8")
+    return hashlib.sha256(
+        unique_value.encode("utf-8")
     ).hexdigest()
-
-    return f"chunk_{unique_hash}"
 
 
 def add_documents(
     collection,
-    documents,
-    embeddings,
-    metadatas=None
+    documents: list,
+    embeddings: list,
+    metadatas: list
 ) -> None:
     """
     Add or update document chunks in ChromaDB.
-
-    Duplicate chunk IDs are updated using upsert.
     """
 
     if not documents:
@@ -83,20 +83,20 @@ def add_documents(
 
     if len(documents) != len(embeddings):
         raise ValueError(
-            "Number of documents must match number of embeddings."
+            "Documents and embeddings count mismatch."
         )
 
-    if metadatas is not None and len(documents) != len(metadatas):
+    if len(documents) != len(metadatas):
         raise ValueError(
-            "Number of documents must match number of metadata entries."
+            "Documents and metadata count mismatch."
         )
-
-    if metadatas is None:
-        metadatas = [{} for _ in documents]
 
     ids = [
         generate_chunk_id(document, metadata)
-        for document, metadata in zip(documents, metadatas)
+        for document, metadata in zip(
+            documents,
+            metadatas
+        )
     ]
 
     collection.upsert(
@@ -110,13 +110,17 @@ def add_documents(
 def search_documents(
     collection,
     query_embedding,
-    n_results=TOP_K
+    n_results=TOP_K,
+    where=None
 ) -> dict:
     """
-    Search for the most relevant document chunks.
+    Search for relevant document chunks.
+
+    When a metadata filter is provided, only matching
+    document chunks are searched.
     """
 
-    if not query_embedding:
+    if query_embedding is None or len(query_embedding) == 0:
         raise ValueError(
             "Query embedding cannot be empty."
         )
@@ -126,9 +130,20 @@ def search_documents(
             "n_results must be greater than zero."
         )
 
-    total_documents = collection.count()
+    if where:
+        matching_documents = collection.get(
+            where=where,
+            include=[]
+        )
 
-    if total_documents == 0:
+        available_count = len(
+            matching_documents["ids"]
+        )
+
+    else:
+        available_count = collection.count()
+
+    if available_count == 0:
         return {
             "ids": [[]],
             "documents": [[]],
@@ -138,7 +153,43 @@ def search_documents(
 
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=min(n_results, total_documents)
+        n_results=min(n_results, available_count),
+        where=where
     )
 
     return results
+
+
+def delete_documents_by_document_id(
+    collection,
+    document_id: str
+) -> int:
+    """
+    Delete all chunks belonging to a specific PDF.
+
+    Returns:
+        Number of deleted chunks.
+    """
+
+    if not document_id or not document_id.strip():
+        raise ValueError(
+            "Document ID cannot be empty."
+        )
+
+    matching_documents = collection.get(
+        where={
+            "document_id": document_id
+        },
+        include=[]
+    )
+
+    chunk_ids = matching_documents["ids"]
+
+    if not chunk_ids:
+        return 0
+
+    collection.delete(
+        ids=chunk_ids
+    )
+
+    return len(chunk_ids)
